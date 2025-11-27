@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Luvenus (HK) Repair Receipt</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- important for mobile -->
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #001f3f; /* deep blue background */
+      margin: 0;
+      padding: 20px;
+      color: #fff;
+    }
+    h1 {
+      text-align: center;
+      color: #00ffff; /* neon cyan */
+      text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;
+      margin-bottom: 20px;
+      font-size: 1.6rem;
+    }
+    form {
+      width: 100%;
+      max-width: 500px;
+      margin: auto;
+      background: #012a5c; /* darker blue card */
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: 600;
+      color: #39ff14; /* neon green */
+      text-shadow: 0 0 8px #39ff14;
+      font-size: 0.9rem;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border: 2px solid #ff00ff; /* neon pink border */
+      border-radius: 6px;
+      font-size: 1rem;
+      background: #001f3f;
+      color: #fff;
+      transition: box-shadow 0.3s, border-color 0.3s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #00ffff;
+      box-shadow: 0 0 10px #00ffff;
+      outline: none;
+    }
+    textarea {
+      min-height: 80px;
+    }
+    button {
+      margin-top: 20px;
+      padding: 12px;
+      width: 100%;
+      background: #ff00ff; /* neon pink */
+      color: #fff;
+      font-size: 1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      text-shadow: 0 0 8px #fff;
+      box-shadow: 0 0 15px #ff00ff, 0 0 30px #ff00ff;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    button:hover:enabled {
+      background: #39ff14; /* neon green hover */
+      box-shadow: 0 0 15px #39ff14, 0 0 30px #39ff14;
+    }
+    button:disabled {
+      background: #555;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Responsive tweaks */
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+      form {
+        padding: 15px;
+      }
+      h1 {
+        font-size: 1.3rem;
+      }
+      label {
+        font-size: 0.85rem;
+      }
+      input, select, textarea, button {
+        font-size: 0.9rem;
+        padding: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Luvenus (HK) Repair Receipt</h1>
+
+  <form id="receiptForm">
+    <!-- Customer Name -->
+    <label>Last Name:</label>
+    <input type="text" id="lastName" required>
+
+    <label>First & Middle Name:</label>
+    <input type="text" id="firstName" required>
+
+    <!-- Phone -->
+    <label>Phone Number:</label>
+    <input type="tel" id="phone" required>
+
+    <!-- Item Name (manual entry) -->
+    <label>Item Name:</label>
+    <input type="text" id="itemName" placeholder="Enter item name" required>
+
+    <!-- Repair Note -->
+    <label>Repair Note:</label>
+    <textarea id="note" placeholder="Describe repair details" required></textarea>
+
+    <!-- Expected Delivery Date -->
+    <label>Expected Delivery Date:</label>
+    <input type="date" id="expectedDate" required>
+
+    <!-- Staff Selector -->
+    <label>Staff Name:</label>
+    <select id="staffName" required>
+      <option value="">-- Select Staff --</option>
+      <option value="Celina">Celina</option>
+      <option value="Charlie">Charlie</option>
+      <option value="Josephine">Josephine</option>
+      <option value="Joy">Joy</option>
+      <option value="Lily">Lily</option>
+      <option value="Marilyn">Marilyn</option>
+      <option value="Nonita">Nonita</option>
+      <option value="Rosalinda">Rosalinda</option>
+      <option value="Rosemarie">Rosemarie</option>
+      <option value="Rosmeaire wong">Rosmeaire wong</option>
+      <option value="Susan">Susan</option>
+      <option value="Suja">Suja</option>
+      <option value="Suzette">Suzette</option>
+      <option value="Tess">Tess</option>
+      <option value="Vilma">Vilma</option>
+      <option value="Virgina">Virgina</option>
+    </select>
+
+    <!-- Submit -->
+    <button type="submit" id="submitBtn" disabled>Submit Receipt</button>
+  </form>
+
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+    // Replace with your Supabase project URL and anon key
+    const supabase = createClient("https://YOUR_PROJECT.supabase.co", "YOUR_ANON_KEY");
+
+    const form = document.getElementById("receiptForm");
+    const submitBtn = document.getElementById("submitBtn");
+
+    // Enable submit only when all fields are filled
+    form.addEventListener("input", () => {
+      const allFilled = [...form.querySelectorAll("input, select, textarea")]
+        .every(el => el.value.trim() !== "");
+      submitBtn.disabled = !allFilled;
+    });
+
+    // Submit receipt
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const receiptData = {
+        customer_name: document.getElementById("lastName").value + " " + document.getElementById("firstName").value,
+        phone: document.getElementById("phone").value,
+        item: document.getElementById("itemName").value,
+        note: document.getElementById("note").value,
+        expected_date: document.getElementById("expectedDate").value,
+        staff_name: document.getElementById("staffName").value,
+        workflow_status: "Received"
+      };
+
+      const { error } = await supabase.from("receipts").insert([receiptData]);
+
+      if (error) {
+        alert("Error: " + error.message);
+      } else {
+        alert("Receipt submitted successfully!");
+        form.reset();
+        submitBtn.disabled = true;
+      }
+    });
+  </script>
+</body>
+</html>
